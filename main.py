@@ -1,34 +1,27 @@
+# main.py
 import asyncio
 import logging
 import os
 from dotenv import load_dotenv
+from aiogram import Bot, Dispatcher
+from bot.handlers import router
 
-# aiogram 3.x импорты
-from aiogram import Bot, Dispatcher, types
-from aiogram.filters import Command  # 👈 Важно: импортируем фильтр
-
-# 1. Загружаем токен
 load_dotenv()
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 
 if not BOT_TOKEN:
     raise ValueError("🚨 Токен не найден! Проверь файл .env")
 
-# 2. Логирование
-logging.basicConfig(level=logging.INFO)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 
-# 3. Создаём бота и диспетчер
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
 
-# 4. Обработчик команды /start (исправленный синтаксис для aiogram 3.x)
-@dp.message(Command("start"))  # 👈 Теперь используем Command() как фильтр
-async def cmd_start(message: types.Message):
-    await message.answer("👋 Привет! Я бот расписания СПбПУ.\n"
-                         "Пока умею только здороваться. Скоро научусь парсить сайт!")
+# Подключаем обработчики
+dp.include_router(router)
 
-# 5. Запуск
 async def main():
+    logging.info("🚀 Бот запущен. Жду команды...")
     await dp.start_polling(bot)
 
 if __name__ == "__main__":
